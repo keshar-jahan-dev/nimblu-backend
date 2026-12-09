@@ -15,6 +15,9 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+    
+    @Column(name = "user_code", nullable = false, unique = true, length = 20)
+    private String userCode;
 
     @Column(nullable = false)
     private String name;
@@ -41,6 +44,17 @@ public class User {
 
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+    
+    
+    
+    public String getUserCode() {
+        return userCode;
+    }
+
+    public void setUserCode(String userCode) 
+    {
+        this.userCode = userCode;
+    }
 
     public UUID getId() {
         return id;

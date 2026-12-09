@@ -14,6 +14,7 @@ import com.nimblu.auth.exception.EmailAlreadyExistsException;
 import com.nimblu.auth.exception.ResourceNotFoundException;
 import com.nimblu.auth.repository.RoleRepository;
 import com.nimblu.auth.repository.UserRepository;
+import com.nimblu.auth.service.UserCodeGeneratorService;
 import com.nimblu.auth.service.UserService;
 
 @Service
@@ -22,15 +23,17 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepo;
     private final RoleRepository roleRepo;
     private final PasswordEncoder passwordEncoder;
+    private final UserCodeGeneratorService userCodeGenerator;
 
     public UserServiceImpl(
             UserRepository userRepo,
             RoleRepository roleRepo,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder, UserCodeGeneratorService userCodeGenerator) {
 
         this.userRepo = userRepo;
         this.roleRepo = roleRepo;
         this.passwordEncoder = passwordEncoder;
+        this.userCodeGenerator = userCodeGenerator;
     }
 
     @Override
@@ -58,19 +61,24 @@ public class UserServiceImpl implements UserService {
         );
 
         user.setRoles(Set.of(customerRole));
+        user.setUserCode(
+        	    userCodeGenerator.generateUserCode("CUSTOMER")
+        	);
 
         User savedUser = userRepo.save(user);
 
         return new UserResponseDto(
-            savedUser.getId(),
-            savedUser.getName(),
-            savedUser.getEmail(),
-            savedUser.getRoles()
-                .stream()
-                .map(Role::getRoleCode)
-                .toList()
-        );
-    }
+        	    savedUser.getId(),
+        	    savedUser.getUserCode(),
+        	    savedUser.getName(),
+        	    savedUser.getEmail(),
+        	    savedUser.getRoles()
+        	        .stream()
+        	        .map(Role::getRoleCode)
+        	        .toList(),
+        	        savedUser.isActive()
+        	);   
+        }
 
     @Override
     public UserResponseDto getUserByEmail(String email) {
@@ -82,13 +90,18 @@ public class UserServiceImpl implements UserService {
         ));
 
         return new UserResponseDto(
-            user.getId(),
-            user.getName(),
-            user.getEmail(),
-            user.getRoles()
-                .stream()
-                .map(Role::getRoleCode)
-                .toList()
-        );
+        	    user.getId(),
+        	    user.getUserCode(),
+        	    user.getName(),
+        	    user.getEmail(),
+        	    user.getRoles()
+        	        .stream()
+        	        .map(Role::getRoleCode)
+        	        .toList(),
+        	        user.isActive()
+        	);
+        
+        
+        
     }
 }
