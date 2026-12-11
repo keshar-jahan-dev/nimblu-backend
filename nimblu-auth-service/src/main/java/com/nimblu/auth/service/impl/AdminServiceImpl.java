@@ -3,6 +3,8 @@ package com.nimblu.auth.service.impl;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,8 +17,7 @@ import com.nimblu.auth.service.AdminService;
 
 @Service
 @Transactional(readOnly = true)
-public class AdminServiceImpl implements AdminService
-{
+public class AdminServiceImpl implements AdminService {
 
     private final UserRepository userRepository;
 
@@ -25,48 +26,13 @@ public class AdminServiceImpl implements AdminService
     }
 
     @Override
-    public List<UserResponseDto> getAllUsers() {
+    public Page<UserResponseDto> getAllUsers(Pageable pageable) {
 
-        return userRepository.findAll()
-                .stream()
-                .map(this::mapToUserResponse)
-                .toList();
+        return userRepository.findAll(pageable)
+                .map(this::mapToUserResponse);
     }
 
-    
-    
     private UserResponseDto mapToUserResponse(User user) {
-
-        List<String> roles = user.getRoles()
-                .stream()
-                .map(role -> role.getRoleCode())
-                .toList();
-
-        return new UserResponseDto(
-        	    user.getId(),
-        	    user.getUserCode(),
-        	    user.getName(),
-        	    user.getEmail(),
-        	    roles,
-        	    user.isActive()
-        	);
-        
-        
-        
-    }
-
-	
-    
-    
-    
-    @Override
-    public UserResponseDto getUserByCode(String userCode) 
-    {
-
-    	User user = userRepository.findByUserCode(userCode)
-    	        .orElseThrow(() -> new ResourceNotFoundException(
-    	                "User not found with code: " + userCode
-    	        ));
 
         List<String> roles = user.getRoles()
                 .stream()
@@ -83,10 +49,29 @@ public class AdminServiceImpl implements AdminService
         );
     }
 
+    @Override
+    public UserResponseDto getUserByCode(String userCode) {
 
+        User user = userRepository.findByUserCode(userCode)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with code: " + userCode
+                ));
 
-    
-    
+        List<String> roles = user.getRoles()
+                .stream()
+                .map(Role::getRoleCode)
+                .toList();
+
+        return new UserResponseDto(
+                user.getId(),
+                user.getUserCode(),
+                user.getName(),
+                user.getEmail(),
+                roles,
+                user.isActive()
+        );
+    }
+
     @Override
     @Transactional
     public void deactivateUser(String userCode) {
@@ -98,9 +83,6 @@ public class AdminServiceImpl implements AdminService
 
         user.setActive(false);
     }
-    
-    
-    
 
     @Override
     @Transactional
@@ -113,6 +95,4 @@ public class AdminServiceImpl implements AdminService
 
         user.setActive(true);
     }
-    
-    
 }

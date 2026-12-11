@@ -1,15 +1,20 @@
+
 package com.nimblu.auth.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.nimblu.auth.dto.UserResponseDto;
 
-public interface AdminService 
-{
-	 List<UserResponseDto> getAllUsers();
-	 UserResponseDto getUserByCode(String userCode);
-	 
-	 void deactivateUser(String userCode);
 
-	 void activateUser(String userCode);
+
+public interface AdminService {
+
+    Page<UserResponseDto> getAllUsers(Pageable pageable);
+
+    UserResponseDto getUserByCode(String userCode);
+
+    void deactivateUser(String userCode);
+
+    void activateUser(String userCode);
 }

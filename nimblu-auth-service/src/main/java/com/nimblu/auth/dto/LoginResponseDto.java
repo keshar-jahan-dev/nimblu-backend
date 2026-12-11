@@ -1,3 +1,4 @@
+
 package com.nimblu.auth.dto;
 
 public class LoginResponseDto {
@@ -5,14 +6,18 @@ public class LoginResponseDto {
     private String accessToken;
     private String tokenType;
     private long expiresIn;
+    private String refreshToken;
 
     public LoginResponseDto(
             String accessToken,
             String tokenType,
-            long expiresIn) {
+            long expiresIn,
+            String refreshToken) {
+
         this.accessToken = accessToken;
         this.tokenType = tokenType;
         this.expiresIn = expiresIn;
+        this.refreshToken = refreshToken;
     }
 
     public String getAccessToken() {
@@ -25,5 +30,9 @@ public class LoginResponseDto {
 
     public long getExpiresIn() {
         return expiresIn;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
     }
 }

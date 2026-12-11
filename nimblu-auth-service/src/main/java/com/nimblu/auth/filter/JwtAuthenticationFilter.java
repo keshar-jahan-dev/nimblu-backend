@@ -4,27 +4,33 @@ package com.nimblu.auth.filter;
 import java.io.IOException;
 import java.util.List;
 
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.nimblu.auth.entity.User;
+import com.nimblu.auth.repository.UserRepository;
+import com.nimblu.auth.service.JwtService;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import com.nimblu.auth.service.JwtService;
-
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(
+            JwtService jwtService,
+            UserRepository userRepository) {
+
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -34,7 +40,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        // 1. Authorization header read karo
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -42,27 +47,42 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 2. JWT token extract karo
         String token = authHeader.substring(7);
 
-        // 3. Token validate karo
-        if (!jwtService.validateToken(token)) {
-            SecurityContextHolder.clearContext();
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-
-        // 4. User details aur roles extract karo
         try {
+            // Validate JWT
+            if (!jwtService.validateToken(token)) {
+                SecurityContextHolder.clearContext();
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            // Extract email
             String email = jwtService.extractUsername(token);
 
+            // Check current user status from database
+            User user = userRepository.findByEmail(email)
+                    .orElse(null);
+
+            if (user == null || !user.isActive()) {
+                SecurityContextHolder.clearContext();
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write(
+                    "{\"success\":false,\"message\":\"Account is inactive or no longer available\",\"data\":null}"
+                );
+                return;
+            }
+
+            // Extract roles
             List<SimpleGrantedAuthority> authorities =
                     jwtService.extractRoles(token)
                             .stream()
-                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                            .map(role ->
+                                new SimpleGrantedAuthority("ROLE_" + role))
                             .toList();
 
-            // 5. Spring Security Authentication object banao
+            // Create authentication
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                             email,
@@ -70,7 +90,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             authorities
                     );
 
-            // 6. Security Context me authentication set karo
             SecurityContextHolder.getContext()
                     .setAuthentication(authentication);
 
@@ -80,7 +99,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        
         filterChain.doFilter(request, response);
     }
 }
