@@ -32,3 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 /.metadata/
+ 
+# Local secrets and configuration 
+.env 
+.env.* 
+**/application.yml 
+**/application.properties
