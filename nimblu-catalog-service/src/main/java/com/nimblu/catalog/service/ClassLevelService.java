@@ -13,6 +13,8 @@ public interface ClassLevelService {
     ClassLevelResponseDto getClassLevelByCode(String classCode);
 
     List<ClassLevelResponseDto> getAllClassLevels();
+    
+    List<ClassLevelResponseDto> getPublicClassLevels();
 
     ClassLevelResponseDto updateClassLevel(String classCode, ClassLevelRequestDto request);
 

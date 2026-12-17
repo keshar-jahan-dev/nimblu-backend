@@ -188,4 +188,33 @@ public void deactivateCategory(String categoryCode) {
     categoryRepository.save(category);
 }
 
+
+
+
+
+@Override
+@Transactional(readOnly = true)
+public List<CategoryResponseDto> getPublicCategories() {
+
+    List<Category> categories = categoryRepository.findAllByActiveTrue();
+
+    return categories.stream()
+            .map(category -> {
+
+                CategoryResponseDto response = new CategoryResponseDto();
+
+                response.setId(category.getId());
+                response.setCategoryCode(category.getCategoryCode());
+                response.setName(category.getName());
+                response.setDescription(category.getDescription());
+                response.setActive(category.isActive());
+                response.setCreatedAt(category.getCreatedAt());
+                response.setUpdatedAt(category.getUpdatedAt());
+
+                return response;
+            })
+            .toList();
+}
+
+
 }

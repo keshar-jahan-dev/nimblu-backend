@@ -213,6 +213,38 @@ public class AgeGroupServiceImpl implements AgeGroupService
 	    }
 
 
+		
+	    
+	    
+	    
+	    @Override
+	    @Transactional(readOnly = true)
+	    public List<AgeGroupResponseDto> getPublicAgeGroups() {
+
+	        List<AgeGroup> ageGroups =
+	                ageGroupRepository.findAllByActiveTrue();
+
+	        return ageGroups.stream()
+	                .map(ageGroup -> {
+
+	                    AgeGroupResponseDto response = new AgeGroupResponseDto();
+
+	                    response.setId(ageGroup.getId());
+	                    response.setAgeGroupCode(ageGroup.getAgeGroupCode());
+	                    response.setName(ageGroup.getName());
+	                    response.setMinAge(ageGroup.getMinAge());
+	                    response.setMaxAge(ageGroup.getMaxAge());
+	                    response.setDescription(ageGroup.getDescription());
+	                    response.setActive(ageGroup.isActive());
+	                    response.setCreatedAt(ageGroup.getCreatedAt());
+	                    response.setUpdatedAt(ageGroup.getUpdatedAt());
+
+	                    return response;
+	                })
+	                .toList();
+	    }
+
+
 	
 	
 	

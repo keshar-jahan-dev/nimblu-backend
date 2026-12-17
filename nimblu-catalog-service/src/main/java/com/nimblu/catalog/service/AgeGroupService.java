@@ -17,4 +17,6 @@ public interface AgeGroupService {
     AgeGroupResponseDto updateAgeGroup(String ageGroupCode, AgeGroupRequestDto request);
 
     void deactivateAgeGroup(String ageGroupCode);
+    
+    List<AgeGroupResponseDto> getPublicAgeGroups();
 }

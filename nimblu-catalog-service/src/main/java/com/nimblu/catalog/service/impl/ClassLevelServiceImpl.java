@@ -201,7 +201,36 @@ public class ClassLevelServiceImpl implements ClassLevelService
 
 	      classLevelRepository.save(classLevel);
 	  }
+
+
 	  
+	  
+
+	  @Override
+	  @Transactional(readOnly = true)
+	  public List<ClassLevelResponseDto> getPublicClassLevels() {
+
+	      List<ClassLevel> classLevels =
+	              classLevelRepository.findAllByActiveTrue();
+
+	      return classLevels.stream()
+	              .map(classLevel -> {
+
+	                  ClassLevelResponseDto response = new ClassLevelResponseDto();
+
+	                  response.setId(classLevel.getId());
+	                  response.setClassCode(classLevel.getClassCode());
+	                  response.setClassName(classLevel.getClassName());
+	                  response.setClassNumber(classLevel.getClassNumber());
+	                  response.setDescription(classLevel.getDescription());
+	                  response.setActive(classLevel.isActive());
+	                  response.setCreatedAt(classLevel.getCreatedAt());
+	                  response.setUpdatedAt(classLevel.getUpdatedAt());
+
+	                  return response;
+	              })
+	              .toList();
+	  }
 	  
 	
 	

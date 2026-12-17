@@ -69,21 +69,23 @@ public class ClassLevelController
     
     
     @Operation(
-    	    summary = "Get All Class Levels",
-    	    description = "Retrieves all available school class levels"
+    	    summary = "Get Public Class Levels",
+    	    description = "Retrieves only active school class levels for the public catalogue"
     	)
     	@ApiResponses(value = {
-    	    @ApiResponse(responseCode = "200", description = "Class levels retrieved successfully")
+    	    @ApiResponse(
+    	        responseCode = "200",
+    	        description = "Active class levels retrieved successfully"
+    	    )
     	})
     	@GetMapping
-    	public ResponseEntity<List<ClassLevelResponseDto>> getAllClassLevels() {
+    	public ResponseEntity<List<ClassLevelResponseDto>> getPublicClassLevels() {
 
     	    List<ClassLevelResponseDto> response =
-    	            classLevelService.getAllClassLevels();
+    	            classLevelService.getPublicClassLevels();
 
     	    return ResponseEntity.ok(response);
     	}
-    
     
     
     
@@ -152,4 +154,15 @@ public class ClassLevelController
     	    return ResponseEntity.noContent().build();
     	}
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 }

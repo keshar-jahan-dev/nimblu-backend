@@ -58,21 +58,32 @@ public class SubjectController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Get All Subjects
+    
+    
+    
+ // Get Public Subjects
     @Operation(
-        summary = "Get All Subjects",
-        description = "Retrieves all available educational subjects"
+        summary = "Get Public Subjects",
+        description = "Retrieves only active educational subjects for the public catalogue"
     )
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Subjects retrieved successfully")
+        @ApiResponse(
+            responseCode = "200",
+            description = "Active subjects retrieved successfully"
+        )
     })
     @GetMapping
-    public ResponseEntity<List<SubjectResponseDto>> getAllSubjects() {
+    public ResponseEntity<List<SubjectResponseDto>> getPublicSubjects() {
 
-        List<SubjectResponseDto> response = subjectService.getAllSubjects();
+        List<SubjectResponseDto> response =
+                subjectService.getPublicSubjects();
 
         return ResponseEntity.ok(response);
     }
+    
+    
+    
+    
 
     // Get Subject By Code
     @Operation(

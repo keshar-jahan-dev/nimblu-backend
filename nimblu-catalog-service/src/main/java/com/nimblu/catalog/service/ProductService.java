@@ -2,9 +2,13 @@
 package com.nimblu.catalog.service;
 
 import java.util.List;
-
 import com.nimblu.catalog.dto.request.ProductRequestDto;
 import com.nimblu.catalog.dto.response.ProductResponseDto;
+import com.nimblu.catalog.dto.request.ProductSearchRequestDto;
+import com.nimblu.catalog.dto.response.ProductSearchResponseDto;
+
+
+
 
 public interface ProductService {
 
@@ -16,9 +20,19 @@ public interface ProductService {
 
     List<ProductResponseDto> getAllProducts();
 
+    List<ProductResponseDto> getPublicProducts();
+
+    ProductResponseDto getPublicProductBySlug(String slug);
+
     ProductResponseDto updateProduct(String productCode, ProductRequestDto request);
 
     void publishProduct(String productCode);
 
     void unpublishProduct(String productCode);
+    
+    
+    ProductSearchResponseDto searchProducts(
+            ProductSearchRequestDto request,
+            boolean publicOnly
+    );
 }

@@ -1,6 +1,7 @@
 
 package com.nimblu.catalog.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,4 +21,6 @@ public interface AgeGroupRepository extends JpaRepository<AgeGroup, UUID>
     boolean existsByAgeGroupCode(String ageGroupCode);
 
     boolean existsByName(String name);
+    
+    List<AgeGroup> findAllByActiveTrue();
 }

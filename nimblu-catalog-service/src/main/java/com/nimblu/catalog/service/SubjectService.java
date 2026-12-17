@@ -13,6 +13,8 @@ public interface SubjectService {
     SubjectResponseDto getSubjectByCode(String subjectCode);
 
     List<SubjectResponseDto> getAllSubjects();
+    
+    List<SubjectResponseDto> getPublicSubjects();
 
     SubjectResponseDto updateSubject(String subjectCode, SubjectRequestDto request);
 

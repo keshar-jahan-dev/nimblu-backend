@@ -61,21 +61,23 @@ public class CategoryController
     
     
     
-    @Operation(
-    	    summary = "Get All Categories",
-    	    description = "Retrieves all product categories"
-    	)
-    	@ApiResponses(value = {
-    	    @ApiResponse(responseCode = "200", description = "Categories retrieved successfully")
-    	})
-    	@GetMapping
-    	public ResponseEntity<List<CategoryResponseDto>> getAllCategories() {
 
-    	    List<CategoryResponseDto> response = categoryService.getAllCategories();
+		@Operation(
+		    summary = "Get Public Categories",
+		    description = "Retrieves only active categories for the public catalogue"
+		)
+		@ApiResponses(value = {
+		    @ApiResponse(responseCode = "200", description = "Active categories retrieved successfully")
+		})
+		@GetMapping
+		public ResponseEntity<List<CategoryResponseDto>> getAllCategories() {
+		
+		    List<CategoryResponseDto> response =
+		            categoryService.getPublicCategories();
+		
+		    return ResponseEntity.ok(response);
+		}
 
-    	    return ResponseEntity.ok(response);
-    	}
-    
     
     
     @Operation(

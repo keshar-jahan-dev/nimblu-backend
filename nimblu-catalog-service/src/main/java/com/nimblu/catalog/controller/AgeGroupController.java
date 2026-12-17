@@ -62,16 +62,20 @@ public class AgeGroupController
     
     
     @Operation(
-    	    summary = "Get All Age Groups",
-    	    description = "Retrieves all available product age groups"
+    	    summary = "Get Public Age Groups",
+    	    description = "Retrieves only active age groups for the public catalogue"
     	)
     	@ApiResponses(value = {
-    	    @ApiResponse(responseCode = "200", description = "Age groups retrieved successfully")
+    	    @ApiResponse(
+    	        responseCode = "200",
+    	        description = "Active age groups retrieved successfully"
+    	    )
     	})
     	@GetMapping
-    	public ResponseEntity<List<AgeGroupResponseDto>> getAllAgeGroups() {
+    	public ResponseEntity<List<AgeGroupResponseDto>> getPublicAgeGroups() {
 
-    	    List<AgeGroupResponseDto> response = ageGroupService.getAllAgeGroups();
+    	    List<AgeGroupResponseDto> response =
+    	            ageGroupService.getPublicAgeGroups();
 
     	    return ResponseEntity.ok(response);
     	}
@@ -145,3 +149,8 @@ public class AgeGroupController
     	}
 
 }
+
+
+
+
+

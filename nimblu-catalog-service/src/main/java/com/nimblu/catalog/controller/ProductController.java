@@ -20,6 +20,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import com.nimblu.catalog.dto.request.ProductRequestDto;
 import com.nimblu.catalog.dto.response.ProductResponseDto;
 import com.nimblu.catalog.service.ProductService;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.nimblu.catalog.dto.response.ProductSearchResponseDto;
+import com.nimblu.catalog.dto.request.ProductSearchRequestDto;
+
+
 
 @RestController
 @RequestMapping("/api/v1/products")
@@ -27,11 +32,13 @@ import com.nimblu.catalog.service.ProductService;
     name = "Product Management",
     description = "APIs for managing educational products"
 )
-public class ProductController {
+public class ProductController 
+{
 
     private final ProductService productService;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService)
+    {
         this.productService = productService;
     }
 
@@ -47,28 +54,32 @@ public class ProductController {
     })
     @PostMapping
     public ResponseEntity<ProductResponseDto> createProduct(
-            @Valid @RequestBody ProductRequestDto request) {
+            @Valid @RequestBody ProductRequestDto request) 
+    {
 
         ProductResponseDto response = productService.createProduct(request);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Get All Products
-    @Operation(
-        summary = "Get All Products",
-        description = "Retrieves products from the catalog"
-    )
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Products retrieved successfully")
-    })
-    @GetMapping
-    public ResponseEntity<List<ProductResponseDto>> getAllProducts() {
 
-        List<ProductResponseDto> response = productService.getAllProducts();
+    
+		 // Get All Products - Admin
+		 @Operation(
+		     summary = "Get All Products (Admin)",
+		     description = "Retrieves all products including unpublished products"
+		 )
+		 @GetMapping("/admin")
+		 public ResponseEntity<List<ProductResponseDto>> getAllProducts() 
+		 {
+		
+		     List<ProductResponseDto> response = productService.getAllProducts();
+		
+		     return ResponseEntity.ok(response);
+		 }
 
-        return ResponseEntity.ok(response);
-    }
+ 
+ 
 
     // Get Product By Code
     @Operation(
@@ -88,24 +99,32 @@ public class ProductController {
 
         return ResponseEntity.ok(response);
     }
+    
+    
 
-    // Get Product By Slug
-    @Operation(
-        summary = "Get Product By Slug",
-        description = "Retrieves a product using its SEO-friendly slug"
-    )
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Product retrieved successfully"),
-        @ApiResponse(responseCode = "404", description = "Product not found")
-    })
-    @GetMapping("/{slug}")
-    public ResponseEntity<ProductResponseDto> getProductBySlug(
-            @PathVariable String slug) {
 
-        ProductResponseDto response = productService.getProductBySlug(slug);
+		 // Get Public Product By Slug
+		 @Operation(
+		     summary = "Get Public Product By Slug",
+		     description = "Retrieves a published product using its SEO-friendly slug"
+		 )
+		 @ApiResponses(value = {
+		     @ApiResponse(responseCode = "200", description = "Published product retrieved successfully"),
+		     @ApiResponse(responseCode = "404", description = "Published product not found")
+		 })
+		 @GetMapping("/{slug}")
+		 public ResponseEntity<ProductResponseDto> getPublicProductBySlug(
+		         @PathVariable String slug) {
+		
+		     ProductResponseDto response =
+		             productService.getPublicProductBySlug(slug);
+		
+		     return ResponseEntity.ok(response);
+		 }
 
-        return ResponseEntity.ok(response);
-    }
+    
+    
+    
 
     // Update Product
     @Operation(
@@ -166,4 +185,121 @@ public class ProductController {
 
         return ResponseEntity.noContent().build();
     }
+    
+    
+    
+    
+    
+    
+    
+		
+		 // Get Public Products
+		 @Operation(
+		     summary = "Get Public Products",
+		     description = "Retrieves only published products with active categories"
+		 )
+		 @ApiResponses(value = {
+		     @ApiResponse(responseCode = "200", description = "Published products retrieved successfully")
+		 })
+		 @GetMapping
+		 public ResponseEntity<List<ProductResponseDto>> getPublicProducts() {
+		
+		     List<ProductResponseDto> response = productService.getPublicProducts();
+		
+		     return ResponseEntity.ok(response);
+		 }
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+		 
+
+		    // Public Product Search
+		    @Operation(
+		        summary = "Search Public Products",
+		        description = "Searches published products with filters, pagination and sorting"
+		    )
+		    @GetMapping("/search")
+		    public ResponseEntity<ProductSearchResponseDto> searchPublicProducts(
+		            @RequestParam(required = false) String keyword,
+		            @RequestParam(required = false) java.util.UUID categoryId,
+		            @RequestParam(required = false) java.util.UUID classLevelId,
+		            @RequestParam(required = false) java.util.UUID ageGroupId,
+		            @RequestParam(required = false) java.util.UUID subjectId,
+		            @RequestParam(required = false) java.math.BigDecimal minPrice,
+		            @RequestParam(required = false) java.math.BigDecimal maxPrice,
+		            @RequestParam(defaultValue = "0") Integer page,
+		            @RequestParam(defaultValue = "10") Integer size,
+		            @RequestParam(defaultValue = "createdAt") String sortBy,
+		            @RequestParam(defaultValue = "DESC") String sortDirection) {
+
+		        ProductSearchRequestDto request = new ProductSearchRequestDto();
+
+		        request.setKeyword(keyword);
+		        request.setCategoryId(categoryId);
+		        request.setClassLevelId(classLevelId);
+		        request.setAgeGroupId(ageGroupId);
+		        request.setSubjectId(subjectId);
+		        request.setMinPrice(minPrice);
+		        request.setMaxPrice(maxPrice);
+		        request.setPage(page);
+		        request.setSize(size);
+		        request.setSortBy(sortBy);
+		        request.setSortDirection(sortDirection);
+
+		        return ResponseEntity.ok(
+		            productService.searchProducts(request, true)
+		        );
+		    }
+
+		    // Admin Product Search
+		    @Operation(
+		        summary = "Search All Products (Admin)",
+		        description = "Searches all products including unpublished products"
+		    )
+		    @GetMapping("/admin/search")
+		    public ResponseEntity<ProductSearchResponseDto> searchAdminProducts(
+		            @RequestParam(required = false) String keyword,
+		            @RequestParam(required = false) java.util.UUID categoryId,
+		            @RequestParam(required = false) java.util.UUID classLevelId,
+		            @RequestParam(required = false) java.util.UUID ageGroupId,
+		            @RequestParam(required = false) java.util.UUID subjectId,
+		            @RequestParam(required = false) java.math.BigDecimal minPrice,
+		            @RequestParam(required = false) java.math.BigDecimal maxPrice,
+		            @RequestParam(defaultValue = "0") Integer page,
+		            @RequestParam(defaultValue = "10") Integer size,
+		            @RequestParam(defaultValue = "createdAt") String sortBy,
+		            @RequestParam(defaultValue = "DESC") String sortDirection) {
+
+		        ProductSearchRequestDto request = new ProductSearchRequestDto();
+
+		        request.setKeyword(keyword);
+		        request.setCategoryId(categoryId);
+		        request.setClassLevelId(classLevelId);
+		        request.setAgeGroupId(ageGroupId);
+		        request.setSubjectId(subjectId);
+		        request.setMinPrice(minPrice);
+		        request.setMaxPrice(maxPrice);
+		        request.setPage(page);
+		        request.setSize(size);
+		        request.setSortBy(sortBy);
+		        request.setSortDirection(sortDirection);
+
+		        return ResponseEntity.ok(
+		            productService.searchProducts(request, false)
+		        );
+		    }
+
+		 
+		 
+		 
+		 
+
 }

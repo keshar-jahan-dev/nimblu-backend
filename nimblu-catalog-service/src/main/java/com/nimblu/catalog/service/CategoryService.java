@@ -13,6 +13,9 @@ public interface CategoryService {
     CategoryResponseDto getCategoryByCode(String categoryCode);
 
     List<CategoryResponseDto> getAllCategories();
+    
+    
+    List<CategoryResponseDto> getPublicCategories();
 
     CategoryResponseDto updateCategory(String categoryCode, CategoryRequestDto request);
 

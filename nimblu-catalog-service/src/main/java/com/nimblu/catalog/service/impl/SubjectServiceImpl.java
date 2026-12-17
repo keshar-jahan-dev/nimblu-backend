@@ -174,4 +174,29 @@ public class SubjectServiceImpl implements SubjectService
         subjectRepository.save(subject);
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SubjectResponseDto> getPublicSubjects() {
+
+        List<Subject> subjects = subjectRepository.findAllByActiveTrue();
+
+        return subjects.stream()
+                .map(subject -> {
+
+                    SubjectResponseDto response = new SubjectResponseDto();
+
+                    response.setId(subject.getId());
+                    response.setSubjectCode(subject.getSubjectCode());
+                    response.setName(subject.getName());
+                    response.setDescription(subject.getDescription());
+                    response.setActive(subject.isActive());
+                    response.setCreatedAt(subject.getCreatedAt());
+                    response.setUpdatedAt(subject.getUpdatedAt());
+
+                    return response;
+                })
+                .toList();
+    }
+
 }
